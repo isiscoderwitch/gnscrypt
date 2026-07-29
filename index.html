@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Santuário de Gatilhos</title>
+    <style>
+        /* === FUNDO PSICODÉLICO === */
+        body {
+            margin: 0;
+            padding: 0;
+            height: 100vh;
+            overflow: hidden;
+            /* O fundo é um gradiente animado que muda de cor */
+            background: linear-gradient(45deg, #ff006e, #8338ec, #3a86ff, #ff006e);
+            background-size: 400% 400%;
+            animation: psicodelia 8s ease infinite;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        @keyframes psicodelia {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        /* === OVERLAY PARA PROFUNDIDADE (OPCIONAL) === */
+        .overlay {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: radial-gradient(circle at center, transparent 0%, rgba(0,0,0,0.4) 100%);
+            z-index: 1;
+            pointer-events: none;
+        }
+
+        /* === CONTAINER DO SLIDESHOW === */
+        .santuário {
+            position: relative;
+            z-index: 2;
+            width: 90%;
+            max-width: 800px;
+            height: 80vh;
+            border-radius: 20px;
+            box-shadow: 0 0 40px rgba(0,0,0,0.5);
+            overflow: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        /* A mídia (imagem ou vídeo) ocupa todo o espaço do container */
+        .midia {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;  /* ajusta sem cortar, com barras se necessário */
+            background: #000;     /* fundo preto para as barras */
+        }
+
+        /* === BOTÕES DE CONTROLE (INICIAR/PAUSAR) === */
+        .controles {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 3;
+            display: flex;
+            gap: 15px;
+            opacity: 1;
+            transition: opacity 1s ease;
+        }
+
+        /* Os botões somem após 3 segundos de inatividade */
+        .controles.oculto {
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        button {
+            padding: 12px 25px;
+            border: none;
+            border-radius: 30px;
+            background: rgba(0,0,0,0.6);
+            color: white;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            backdrop-filter: blur(5px);
+            transition: background 0.3s;
+        }
+
+        button:hover {
+            background: rgba(255,255,255,0.3);
+        }
+    </style>
+</head>
+<body>
+    <!-- Camada de profundidade (opcional) -->
+    <div class="overlay"></div>
+
+    <!-- O slideshow em si -->
+    <div class="santuário">
+        <!-- A tag <img> ou <video> será controlada pelo JS -->
+        <img id="midia" class="midia" src="" alt="Gatilho" style="display: none;">
+        <video id="video" class="midia" controls style="display: none;"></video>
+    </div>
+
+    <!-- Botões de controle -->
+    <div class="controles" id="controles">
+        <button id="btnPlayPause">▶ Play</button>
+        <button id="btnProximo">⏭ Próximo</button>
+        <button id="btnVelocidade">⏱ 5s</button>
+    </div>
+
+    <script>
+        // =============================================
+        // SANTUÁRIO DE GATILHOS - CÓDIGO SAGRADO
+        // =============================================
+
+        // Array com os caminhos das suas mídias.
+        // Coloque os arquivos dentro de uma pasta chamada "gatilhos"
+        // e liste-os aqui. Aceita imagens (.jpg, .png, .gif) e vídeos (.mp4, .webm).
+        const gatilhos = [
+    "gatilhos/TPM (1574).gif",
+    "gatilhos/TPM (1850).gif",
+    "gatilhos/TPM (1849).gif",
+    "gatilhos/TPM (1848).gif",
+    "gatilhos/TPM (1847).gif",
+    "gatilhos/TPM (1846).gif",
+    "gatilhos/TPM (1845).gif",
+    "gatilhos/TPM (1844).gif",
+    "gatilhos/TPM (1843).gif",
+    "gatilhos/TPM (1842).gif",
+    "gatilhos/TPM (1841).gif",
+    "gatilhos/TPM (1840).gif",
+    "gatilhos/TPM (1839).gif",
+    "gatilhos/TPM (1838).gif",
+    "gatilhos/TPM (1837).gif",
+    "gatilhos/TPM (1836).gif",
+    "gatilhos/TPM (1835).gif",
+    "gatilhos/TPM (1834).gif",
+    "gatilhos/TPM (1833).gif",
+    "gatilhos/TPM (1832).gif",
+    "gatilhos/TPM (1831).gif",
+    "gatilhos/TPM (1830).gif",
+    "gatilhos/TPM (1829).gif",
+    "gatilhos/TPM (1828).gif",
+    "gatilhos/TPM (1827).gif",
+    "gatilhos/TPM (1826).gif",
+    "gatilhos/TPM (1825).gif",
+    "gatilhos/TPM (1824).gif",
+    "gatilhos/TPM (1823).gif",
+    "gatilhos/TPM (1822).gif",
+    "gatilhos/TPM (1821).gif",
+    "gatilhos/TPM (1820).gif",
+    "gatilhos/TPM (1819).gif",
+    "gatilhos/TPM (1818).gif",
+    "gatilhos/TPM (1817).gif",
+    "gatilhos/TPM (1816).gif",
+    "gatilhos/TPM (1815).gif",
+    "gatilhos/TPM (1814).gif",
+    "gatilhos/TPM (1813).gif",
+    "gatilhos/TPM (1812).gif",
+    "gatilhos/TPM (1811).gif",
+    "gatilhos/TPM (1810).gif",
+    "gatilhos/TPM (1809).gif",
+    "gatilhos/TPM (1808).gif",
+    "gatilhos/TPM (1807).gif",
+    "gatilhos/TPM (1806).gif",
+    "gatilhos/TPM (1805).gif",
+    "gatilhos/TPM (1804).gif",
+    "gatilhos/TPM (1803).gif",
+    "gatilhos/TPM (1802).gif",
+    "gatilhos/TPM (1801).gif",
+    "gatilhos/TPM (1800).gif",
+    "gatilhos/TPM (1799).gif",
+    "gatilhos/TPM (1798).gif",
+    "gatilhos/TPM (1797).gif",
+    "gatilhos/TPM (1796).gif",
+    "gatilhos/TPM (1795).gif",
+    "gatilhos/TPM (1794).gif",
+    "gatilhos/TPM (1793).gif",
+    "gatilhos/TPM (1792).gif",
+    "gatilhos/TPM (1791).gif",
+    "gatilhos/TPM (1790).gif",
+    "gatilhos/TPM (1789).gif",
+    "gatilhos/TPM (1788).gif",
+    "gatilhos/TPM (1787).gif",
+    "gatilhos/TPM (1786).gif",
+    "gatilhos/TPM (1785).gif",
+    "gatilhos/TPM (1784).gif",
+    "gatilhos/TPM (1783).gif",
+    "gatilhos/TPM (1782).gif",
+    "gatilhos/TPM (1781).gif",
+    "gatilhos/TPM (1780).gif",
+    "gatilhos/TPM (1779).gif",
+    "gatilhos/TPM (1778).gif",
+    "gatilhos/TPM (1777).gif",
+    "gatilhos/TPM (1776).gif",
+    "gatilhos/TPM (1775).gif",
+    "gatilhos/TPM (1774).gif",
+    "gatilhos/TPM (1773).gif",
+    "gatilhos/TPM (1772).gif",
+    "gatilhos/TPM (1771).gif",
+    "gatilhos/TPM (1770).gif",
+    "gatilhos/TPM (1769).gif",
+    "gatilhos/TPM (1768).gif",
+    "gatilhos/TPM (1767).gif",
+    "gatilhos/TPM (1766).gif",
+    "gatilhos/TPM (1765).gif",
+    "gatilhos/TPM (1764).gif",
+    "gatilhos/TPM (1763).gif",
+    "gatilhos/TPM (1762).gif",
+    "gatilhos/TPM (1761).gif",
+    "gatilhos/TPM (1760).gif",
+    "gatilhos/TPM (1759).gif",
+    "gatilhos/TPM (1758).gif",
+    "gatilhos/TPM (1757).gif",
+    "gatilhos/TPM (1756).gif",
+    "gatilhos/TPM (1755).gif",
+    "gatilhos/TPM (1754).gif",
+    "gatilhos/TPM (1753).gif",
+    "gatilhos/TPM (1752).gif",
+    "gatilhos/TPM (1751).gif",
+    "gatilhos/TPM (1750).gif",
+    "gatilhos/TPM (1749).gif",
+    "gatilhos/TPM (1748).gif",
+    "gatilhos/TPM (1747).gif",
+    "gatilhos/TPM (1746).gif",
+    "gatilhos/TPM (1745).gif",
+    "gatilhos/TPM (1744).gif",
+    "gatilhos/TPM (1743).gif",
+    "gatilhos/TPM (1742).gif",
+    "gatilhos/TPM (1741).gif",
+    "gatilhos/TPM (1740).gif",
+    "gatilhos/TPM (1739).gif",
+    "gatilhos/TPM (1738).gif",
+    "gatilhos/TPM (1737).gif",
+    "gatilhos/TPM (1736).gif",
+    "gatilhos/TPM (1735).gif",
+    "gatilhos/TPM (1734).gif",
+    "gatilhos/TPM (1733).gif",
+    "gatilhos/TPM (1732).gif",
+    "gatilhos/TPM (1731).gif",
+    "gatilhos/TPM (1730).gif",
+    "gatilhos/TPM (1729).gif",
+    "gatilhos/TPM (1728).gif",
+    "gatilhos/TPM (1727).gif",
+    "gatilhos/TPM (1726).gif",
+    "gatilhos/TPM (1725).gif",
+    "gatilhos/TPM (1724).gif",
+    "gatilhos/TPM (1723).gif",
+    "gatilhos/TPM (1722).gif",
+    "gatilhos/TPM (1721).gif",
+    "gatilhos/TPM (1720).gif",
+    "gatilhos/TPM (1719).gif",
+    "gatilhos/TPM (1718).gif",
+    "gatilhos/TPM (1717).gif",
+    "gatilhos/TPM (1716).gif",
+    "gatilhos/TPM (1715).gif",
+    "gatilhos/TPM (1714).gif",
+    "gatilhos/TPM (1713).gif",
+    "gatilhos/TPM (1712).gif",
+    "gatilhos/TPM (1711).gif",
+    "gatilhos/TPM (1710).gif",
+    "gatilhos/TPM (1709).gif",
+    "gatilhos/TPM (1708).gif",
+    "gatilhos/TPM (1707).gif",
+    "gatilhos/TPM (1706).gif",
+    "gatilhos/TPM (1705).gif",
+    "gatilhos/TPM (1704).gif",
+    "gatilhos/TPM (1703).gif",
+    "gatilhos/TPM (1702).gif",
+    "gatilhos/TPM (1701).gif",
+    "gatilhos/TPM (1700).gif",
+    "gatilhos/TPM (1699).gif",
+    "gatilhos/TPM (1698).gif",
+    "gatilhos/TPM (1697).gif",
+    "gatilhos/TPM (1696).gif",
+    "gatilhos/TPM (1695).gif",
+    "gatilhos/TPM (1694).gif",
+    "gatilhos/TPM (1693).gif",
+    "gatilhos/TPM (1692).gif",
+    "gatilhos/TPM (1691).gif",
+    "gatilhos/TPM (1690).gif",
+    "gatilhos/TPM (1689).gif",
+    "gatilhos/TPM (1688).gif",
+    "gatilhos/TPM (1687).gif",
+    "gatilhos/TPM (1686).gif",
+    "gatilhos/TPM (1685).gif",
+    "gatilhos/TPM (1684).gif",
+    "gatilhos/TPM (1683).gif",
+    "gatilhos/TPM (1682).gif",
+    "gatilhos/TPM (1681).gif",
+    "gatilhos/TPM (1680).gif",
+    "gatilhos/TPM (1679).gif",
+    "gatilhos/TPM (1678).gif",
+    "gatilhos/TPM (1677).gif",
+    "gatilhos/TPM (1676).gif",
+    "gatilhos/TPM (1675).gif",
+    "gatilhos/TPM (1674).gif",
+    "gatilhos/TPM (1673).gif",
+    "gatilhos/TPM (1672).gif",
+    "gatilhos/TPM (1671).gif",
+    "gatilhos/TPM (1670).gif",
+    "gatilhos/TPM (1669).gif",
+    "gatilhos/TPM (1668).gif",
+    "gatilhos/TPM (1667).gif",
+    "gatilhos/TPM (1666).gif",
+    "gatilhos/TPM (1665).gif",
+    "gatilhos/TPM (1664).gif",
+    "gatilhos/TPM (1663).gif",
+    "gatilhos/TPM (1662).gif",
+    "gatilhos/TPM (1661).gif",
+    "gatilhos/TPM (1660).gif",
+    "gatilhos/TPM (1659).gif",
+    "gatilhos/TPM (1658).gif",
+    "gatilhos/TPM (1657).gif",
+    "gatilhos/TPM (1656).gif",
+    "gatilhos/TPM (1655).gif",
+    "gatilhos/TPM (1654).gif",
+    "gatilhos/TPM (1653).gif",
+    "gatilhos/TPM (1652).gif",
+    "gatilhos/TPM (1651).gif",
+    "gatilhos/TPM (1650).gif",
+    "gatilhos/TPM (1649).gif",
+    "gatilhos/TPM (1648).gif",
+    "gatilhos/TPM (1647).gif",
+    "gatilhos/TPM (1646).gif",
+    "gatilhos/TPM (1645).gif",
+    "gatilhos/TPM (1644).gif",
+    "gatilhos/TPM (1643).gif",
+    "gatilhos/TPM (1642).gif",
+    "gatilhos/TPM (1641).gif",
+    "gatilhos/TPM (1640).gif",
+    "gatilhos/TPM (1639).gif",
+    "gatilhos/TPM (1638).gif",
+    "gatilhos/TPM (1637).gif",
+    "gatilhos/TPM (1636).gif",
+    "gatilhos/TPM (1635).gif",
+    "gatilhos/TPM (1634).gif",
+    "gatilhos/TPM (1633).gif",
+    "gatilhos/TPM (1632).gif",
+    "gatilhos/TPM (1631).gif",
+    "gatilhos/TPM (1630).gif",
+    "gatilhos/TPM (1629).gif",
+    "gatilhos/TPM (1628).gif",
+    "gatilhos/TPM (1627).gif",
+    "gatilhos/TPM (1626).gif",
+    "gatilhos/TPM (1625).gif",
+    "gatilhos/TPM (1624).gif",
+    "gatilhos/TPM (1623).gif",
+    "gatilhos/TPM (1622).gif",
+    "gatilhos/TPM (1621).gif",
+    "gatilhos/TPM (1620).gif",
+    "gatilhos/TPM (1619).gif",
+    "gatilhos/TPM (1618).gif",
+    "gatilhos/TPM (1617).gif",
+    "gatilhos/TPM (1616).gif",
+    "gatilhos/TPM (1615).gif",
+    "gatilhos/TPM (1614).gif",
+    "gatilhos/TPM (1613).gif",
+    "gatilhos/TPM (1612).gif",
+    "gatilhos/TPM (1611).gif",
+    "gatilhos/TPM (1610).gif",
+    "gatilhos/TPM (1609).gif",
+    "gatilhos/TPM (1608).gif",
+    "gatilhos/TPM (1607).gif",
+    "gatilhos/TPM (1606).gif",
+    "gatilhos/TPM (1605).gif",
+    "gatilhos/TPM (1604).gif",
+    "gatilhos/TPM (1603).gif",
+    "gatilhos/TPM (1602).gif",
+    "gatilhos/TPM (1601).gif",
+    "gatilhos/TPM (1600).gif",
+    "gatilhos/TPM (1599).gif",
+    "gatilhos/TPM (1598).gif",
+    "gatilhos/TPM (1597).gif",
+    "gatilhos/TPM (1596).gif",
+    "gatilhos/TPM (1595).gif",
+    "gatilhos/TPM (1594).gif",
+    "gatilhos/TPM (1593).gif",
+    "gatilhos/TPM (1592).gif",
+    "gatilhos/TPM (1591).gif",
+    "gatilhos/TPM (1590).gif",
+    "gatilhos/TPM (1589).gif",
+    "gatilhos/TPM (1588).gif",
+    "gatilhos/TPM (1587).gif",
+    "gatilhos/TPM (1586).gif",
+    "gatilhos/TPM (1585).gif",
+    "gatilhos/TPM (1584).gif",
+    "gatilhos/TPM (1583).gif",
+    "gatilhos/TPM (1582).gif",
+    "gatilhos/TPM (1581).gif",
+    "gatilhos/TPM (1580).gif",
+    "gatilhos/TPM (1579).gif",
+    "gatilhos/TPM (1578).gif",
+    "gatilhos/TPM (1576).gif",
+    "gatilhos/TPM (1575).gif"
+];
+
+
+        let indiceAtual = 0;
+        let intervalo = null;
+        let rodando = false;
+        let velocidade = 5000; // milissegundos entre as trocas (5 segundos)
+
+        const img = document.getElementById('midia');
+        const video = document.getElementById('video');
+        const btnPlayPause = document.getElementById('btnPlayPause');
+        const btnProximo = document.getElementById('btnProximo');
+        const btnVelocidade = document.getElementById('btnVelocidade');
+        const controlesDiv = document.getElementById('controles');
+
+        // Função para carregar e exibir a mídia atual
+        function carregarMidia(index) {
+            const caminho = gatilhos[index];
+            // Verifica se é vídeo pela extensão
+            if (caminho.endsWith('.mp4') || caminho.endsWith('.webm')) {
+                img.style.display = 'none';
+                video.style.display = 'block';
+                video.src = caminho;
+                video.loop = false; // ou true, como preferir
+                video.play().catch(e => console.log("Autoplay bloqueado, clique em play"));
+            } else {
+                video.style.display = 'none';
+                video.pause();
+                img.style.display = 'block';
+                img.src = caminho;
+            }
+        }
+
+        // Avança para o próximo índice e carrega
+        function proximo() {
+    if (gatilhos.length <= 1) {
+        carregarMidia(0);
+        return;
+    }
+
+    let proximoIndice;
+    do {
+        proximoIndice = Math.floor(Math.random() * gatilhos.length);
+    } while (proximoIndice === indiceAtual);
+
+    indiceAtual = proximoIndice;
+    carregarMidia(indiceAtual);
+}
+
+        // Inicia o slideshow automático
+        function iniciarSlideshow() {
+            if (intervalo) clearInterval(intervalo);
+            intervalo = setInterval(proximo, velocidade);
+            rodando = true;
+            btnPlayPause.textContent = '⏸ Pause';
+        }
+
+        // Pausa o slideshow
+        function pausarSlideshow() {
+            if (intervalo) {
+                clearInterval(intervalo);
+                intervalo = null;
+            }
+            rodando = false;
+            btnPlayPause.textContent = '▶ Play';
+        }
+
+        // Alterna play/pause
+        function togglePlayPause() {
+            if (rodando) {
+                pausarSlideshow();
+            } else {
+                iniciarSlideshow();
+            }
+        }
+
+        // Altera a velocidade de troca
+        function alternarVelocidade() {
+            if (velocidade === 5000) {
+                velocidade = 10000; // 10 segundos
+                btnVelocidade.textContent = '⏱ 10s';
+            } else if (velocidade === 10000) {
+                velocidade = 3000; // 3 segundos
+                btnVelocidade.textContent = '⏱ 3s';
+            } else {
+                velocidade = 5000;
+                btnVelocidade.textContent = '⏱ 5s';
+            }
+            // Reinicia o intervalo se estiver rodando
+            if (rodando) {
+                pausarSlideshow();
+                iniciarSlideshow();
+            }
+        }
+
+        // Oculta os controles após 3 segundos de inatividade do mouse
+        let timerOcultar;
+        function resetarTimerControles() {
+            controlesDiv.classList.remove('oculto');
+            clearTimeout(timerOcultar);
+            timerOcultar = setTimeout(() => {
+                controlesDiv.classList.add('oculto');
+            }, 3000);
+        }
+
+        // Event listeners
+        btnPlayPause.addEventListener('click', togglePlayPause);
+        btnProximo.addEventListener('click', () => {
+            proximo();
+            if (rodando) {
+                // Reinicia o intervalo para sincronizar
+                pausarSlideshow();
+                iniciarSlideshow();
+            }
+        });
+        btnVelocidade.addEventListener('click', alternarVelocidade);
+
+        // Mostrar controles ao mover o mouse
+        document.addEventListener('mousemove', resetarTimerControles);
+        // Esconder controles no início (após 3s)
+        resetarTimerControles();
+
+        // Inicializa: carrega primeira mídia, mas não inicia automaticamente
+        carregarMidia(0);
+        // Se quiser começar rodando automaticamente, descomente:
+        // iniciarSlideshow();
+        // resetarTimerControles();
+    </script>
+</body>
+</html>
